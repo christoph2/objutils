@@ -2572,15 +2572,15 @@ def import_dwarf_to_db(
             if default_db_path.exists():
                 try:
                     default_db_path.unlink()
-                except OSError:
-                    pass
+                except OSError as e:
+                    print(f"Error while removing {default_db_path!s}: {e}")
             if out_db:
                 outp = Path(out_db)
                 if outp.exists():
                     try:
                         outp.unlink()
-                    except OSError:
-                        pass
+                    except OSError as e:
+                        print(f"Error while removing {outp!s}: {e}")
     except OSError:
         pass
 
@@ -2588,7 +2588,6 @@ def import_dwarf_to_db(
         with ElfParser(str(elf_p)) as ep:
             if verbose:
                 _print(str(ep))
-
             try:
                 dp = DwarfProcessor(ep)
             except TypeError as te:
@@ -2619,14 +2618,12 @@ def import_dwarf_to_db(
             except (SQLAlchemyError, StreamError, ValueError, RuntimeError, OverflowError) as e:
                 _print(f"Error while parsing .debug_info: {e}")
                 return 3
-
             if run_mac:
                 try:
                     dp.do_mac_info()
                 except (SQLAlchemyError, StreamError, ValueError, RuntimeError) as e:
                     if verbose:
                         _print(f"Warning: do_mac_info failed: {e}")
-
             try:
                 if out_db:
                     src_db = default_db_path

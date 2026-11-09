@@ -1375,11 +1375,13 @@ class AttributeParser:
                 upper_bound = 0
                 if "lower_bound" in entry.attributes_map:
                     lower_bound = self.dwarf_expression(
-                        entry.attributes_map["lower_bound"].form, entry.attributes_map["lower_bound"].raw_value
+                        entry.attributes_map["lower_bound"].form,
+                        bytes(entry.attributes_map["lower_bound"].raw_value, encoding="ascii"),
                     )
                 if "upper_bound" in entry.attributes_map:
                     upper_bound = self.dwarf_expression(
-                        entry.attributes_map["upper_bound"].form, entry.attributes_map["upper_bound"].raw_value
+                        entry.attributes_map["upper_bound"].form,
+                        bytes(entry.attributes_map["upper_bound"].raw_value, encoding="ascii"),
                     )
                 print(
                     f"{'    ' * level}{tag} '{name}'{type_info} [lower_bound={lower_bound}: upper_bound={upper_bound}] [off=0x{entry.offset:08x}]"
