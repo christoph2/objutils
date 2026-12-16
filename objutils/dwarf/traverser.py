@@ -117,7 +117,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import groupby
-from typing import Any
+from typing import Any, ClassVar
 
 from objutils import Image, Section, symbols
 from objutils.dwarf.constants import (
@@ -239,8 +239,10 @@ def get_type(die: model.DebugInformationEntry):
         base_type = get_type(die.attributes.get("type"))
         enumerators = []
         for ch in die.children:
-            assert ch.tag == "enumerator"
-            assert "const_value" in ch.attributes
+            if ch.tag != "enumerator":
+                raise ValueError(f"Expected enumerator child, got {ch.tag!r}")
+            if "const_value" not in ch.attributes:
+                raise ValueError("Enumerator is missing required 'const_value' attribute")
             enumerator = symbols.Enumerator(ch.attributes.get("name"), ch.attributes.get("const_value"))
             enumerators.append(enumerator)
 
@@ -256,7 +258,6 @@ def get_type(die: model.DebugInformationEntry):
                 location = child.attributes.get("data_member_location", 0)
                 name = child.attributes.get("name")
                 tp = get_type(child.attributes.get("type"))
-                artifical = True if child.attributes.get("artifical", 0) == 1 else False
                 mem = symbols.StructMember(name, tp, location)
                 members.append(mem)
             else:
@@ -302,7 +303,7 @@ def get_type(die: model.DebugInformationEntry):
     elif die.tag == "unspecified_type":
         return symbols.UnspecifiedType(die.attributes.get("name"))
     else:
-        raise Exception(f"Unknown type: {die.tag!r}")
+        raise ValueError(f"Unknown type: {die.tag!r}")
 
 
 @dataclass
@@ -631,7 +632,7 @@ class AttributeParser:
     """
 
     # Attributes considered non-structural for high-level type dicts
-    STOP_LIST: set[str] = {
+    STOP_LIST: ClassVar[set[str]] = {
         "sibling",
         "decl_file",
         "decl_line",
