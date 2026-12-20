@@ -46,6 +46,7 @@ Features
 - Inspect PE/COFF files and symbols (optional PDB support).
 - Merge multiple HEX files into one (``oj-hex-merge``).
 - Split HEX files into separate sections (``oj-hex-split``).
+- Interleave and split raw ROM byte lanes (``oj-rom-interleave`` and ``oj-rom-deinterleave``).
 - Typed access (scalars, arrays, strings) to binary data.
 
 Recent improvements
