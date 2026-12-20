@@ -7,8 +7,19 @@ from objutils.memory import deinterleave, interleave
 
 
 def _check_paths(parser: argparse.ArgumentParser, inputs: list[Path], outputs: list[Path]) -> None:
-    input_paths = {path.resolve() for path in inputs}
-    output_paths = [path.resolve() for path in outputs]
+    def identity(path: Path) -> Path | tuple[int, int]:
+        resolved = path.resolve()
+        try:
+            metadata = resolved.stat()
+        except FileNotFoundError:
+            return resolved
+        return metadata.st_dev, metadata.st_ino
+
+    try:
+        input_paths = {identity(path) for path in inputs}
+        output_paths = [identity(path) for path in outputs]
+    except OSError as exc:
+        parser.error(str(exc))
     if len(set(output_paths)) != len(output_paths):
         parser.error("output paths must be distinct")
     if input_paths.intersection(output_paths):
