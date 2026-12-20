@@ -3,6 +3,44 @@ Scripts provided by objutils
 
 ``objutils`` contains some more or less useful scripts...
 
+ROM memory layouts
+------------------
+
+``objutils.memory`` transforms contiguous bytes independently of file format.
+Lane order is explicit: it describes the hardware mapping, not the byte order
+of a processor. For example, on a big-endian bus where the first lane is the
+most significant byte:
+
+.. code-block:: python
+
+    from objutils import Image, Section
+    from objutils.memory import byteswap, deinterleave, interleave
+
+    msb, lsb = b"\x12\x56", b"\x34\x78"
+    data = interleave(msb, lsb)                 # b"\x12\x34\x56\x78"
+    assert deinterleave(data) == (msb, lsb)
+    assert byteswap(data, word_size=2) == b"\x34\x12\x78\x56"
+    image = Image([Section(0x1000, data)])
+
+``stride`` is the number of consecutive bytes from each lane in one step.
+For example, ``deinterleave(bytes(range(8)), lanes=2, stride=2)`` yields
+``(b'\x00\x01\x04\x05', b'\x02\x03\x06\x07')``. Lanes must have
+equal lengths divisible by the stride; input to ``deinterleave`` must have a
+length divisible by ``lanes * stride``. ``byteswap`` requires complete words.
+No padding is performed. These operations do not interpret section addresses
+or gaps; address mapping must be handled explicitly by the caller.
+
+The CLI commands operate on raw binary files:
+
+.. code-block:: shell
+
+    oj-rom-interleave --lane msb.bin --lane lsb.bin --output firmware.bin --verify
+    oj-rom-deinterleave --input firmware.bin --lanes 2 --output msb.bin lsb.bin --verify
+
+Both commands accept ``--stride``. Output files must be distinct from input
+files and each other. Use the actual hardware lane order; names such as MSB
+and LSB do not by themselves establish the linear byte order.
+
 oj_elf_arm_attrs
 ----------------
 
